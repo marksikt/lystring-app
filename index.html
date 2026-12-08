@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lystring</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1f4e5f">
+<style>
+  :root {
+    --ink: #1d2a30; --muted: #5b6b72; --paper: #faf7f0; --card: #ffffff;
+    --teal: #1f4e5f; --teal-soft: #e3eef0; --ok: #2e7d4f; --ok-soft: #e4f2e9;
+    --warn: #b7791f; --warn-soft: #fbf1df; --orange: #e07a3f; --line: #e4ded2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 19px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  header img { width: 52px; height: 52px; border-radius: 12px; }
+  header h1 { margin: 0; font-size: 1.7rem; letter-spacing: .01em; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+  h2 { font-size: 1.3rem; margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+          padding: 22px; margin-bottom: 16px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  button, .btn { font: inherit; font-weight: 600; border: 0; border-radius: 12px; cursor: pointer;
+                 padding: 14px 22px; background: var(--teal); color: #fff; text-decoration: none;
+                 display: inline-block; }
+  button:disabled { background: #b9c4c7; cursor: not-allowed; }
+  button.quiet { background: var(--teal-soft); color: var(--teal); }
+  button:focus-visible, .btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .hidden { display: none !important; }
+
+  /* Steg */
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+                padding: 16px 0; border-top: 1px solid var(--line); }
+  ol.steps li:first-child { border-top: 0; }
+  .num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+         font-weight: 700; background: var(--teal-soft); color: var(--teal); }
+  li.done .num { background: var(--ok); color: #fff; }
+  li.waiting .num { background: var(--warn-soft); color: var(--warn); }
+  .step-title { font-weight: 600; margin: 8px 0 2px; }
+  .step-note { color: var(--muted); font-size: .95rem; margin: 0 0 10px; }
+  .status { font-size: .95rem; font-weight: 600; }
+  li.done .status { color: var(--ok); }
+  li.waiting .status { color: var(--warn); }
+
+  /* Fäst-instruktion */
+  .taskbar { background: #20262b; border-radius: 10px; padding: 10px 14px; display: flex;
+             gap: 10px; align-items: center; margin: 16px 0; }
+  .taskbar span { width: 34px; height: 34px; border-radius: 6px; background: #3a434a; }
+  .taskbar img { width: 34px; height: 34px; border-radius: 6px; outline: 3px solid var(--orange);
+                 outline-offset: 3px; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { outline-color: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .taskbar img { animation: none; } }
+  .menu { background: #2b3238; color: #f2f2f2; border-radius: 8px; padding: 8px 0;
+          width: 260px; font-size: .9rem; margin: -4px 0 14px 30px; }
+  .menu div { padding: 6px 14px; color: #c9ced2; }
+  .menu div.hit { background: #3d474f; color: #fff; font-weight: 600; }
+
+  .notice { background: var(--warn-soft); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .small { font-size: .9rem; color: var(--muted); }
+  footer { margin-top: 26px; font-size: .85rem; color: var(--muted); }
+  .demo { position: fixed; right: 12px; bottom: 12px; background: #fff; border: 1px solid var(--line);
+          border-radius: 10px; padding: 8px 10px; font-size: .8rem; }
+  .demo button { padding: 4px 8px; font-size: .8rem; border-radius: 6px; margin: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1>Lystring</h1>
+      <p>Journalen och vårdens brev samlade till en patientsida</p>
+    </div>
+  </header>
+
+  <!-- VY 1: i webbläsaren, inte installerad -->
+  <section id="view-install" class="hidden">
+    <div class="card">
+      <h2>Lägg Lystring som en knapp längst ned på skärmen</h2>
+      <p class="lead">Två klick, en gång. Sedan startar Lystring från aktivitetsfältet som vilket program som helst.</p>
+      <button id="btn-install">Installera Lystring</button>
+      <div id="install-manual" class="hidden">
+        <p class="step-note" style="margin-top:14px">
+          Knappen fungerar inte i den här webbläsaren just nu. Samma sak går att göra från menyn:
+          i Chrome <b>⋮</b> → <b>Casta, spara och dela</b> → <b>Installera sidan som app</b>.
+          I Edge <b>…</b> → <b>Appar</b> → <b>Installera den här webbplatsen som en app</b>.
+        </p>
+      </div>
+    </div>
+    <p class="small">Redan installerad? Starta Lystring från aktivitetsfältet i stället.
+      <a href="#" id="link-skip">Fortsätt här i webbläsaren</a></p>
+  </section>
+
+  <!-- VY 2: körs som app första gången: fäst i aktivitetsfältet -->
+  <section id="view-pin" class="hidden">
+    <div class="card">
+      <h2>Fäst Lystring i aktivitetsfältet</h2>
+      <p class="lead">Lystring är igång, och ikonen syns nu längst ned på skärmen. Ett sista steg gör att den stannar kvar där.</p>
+      <div class="taskbar" aria-hidden="true">
+        <span></span><span></span><img src="icon-192.png" alt=""><span></span>
+      </div>
+      <div class="menu" aria-hidden="true">
+        <div>Lystring</div>
+        <div class="hit">📌 Fäst i aktivitetsfältet</div>
+        <div>Stäng fönstret</div>
+      </div>
+      <p><b>Högerklicka</b> på Lystring-ikonen längst ned och välj <b>Fäst i aktivitetsfältet</b>.</p>
+      <button id="btn-pinned">Klart, den sitter där</button>
+      <p class="small" style="margin-top:14px">Om en Lystring-genväg också hamnade på skrivbordet går den att ta bort. Knappen i aktivitetsfältet räcker.</p>
+    </div>
+  </section>
+
+  <!-- VY 3: guiden -->
+  <section id="view-guide" class="hidden">
+    <div id="no-extension" class="notice hidden">
+      <b>Lystring-tillägget behövs.</b> Det är tillägget som läser journalen och breven.
+      <a href="#" id="link-get-extension">Installera tillägget i Chrome →</a>
+    </div>
+
+    <div class="card">
+      <ol class="steps">
+        <li id="s1">
+          <div class="num">1</div>
+          <div>
+            <p class="step-title">1177 Journalen</p>
+            <p class="step-note">Logga in och öppna Journalöversikten.</p>
+            <p class="status" id="s1-status"></p>
+            <button class="quiet" id="btn-1177">Öppna 1177 Journalen</button>
+          </div>
+        </li>
+        <li id="s2">
+          <div class="num">2</div>
+          <div>
+            <p class="step-title">Kivra</p>
+            <p class="step-note">Logga in. Vårdens brev läses in tillsammans med journalen.</p>
+            <p class="status" id="s2-status"></p>
+            <button class="quiet" id="btn-kivra">Öppna Kivra</button>
+          </div>
+        </li>
+        <li id="s3">
+          <div class="num">3</div>
+          <div>
+            <p class="step-title">Läs in</p>
+            <p class="step-note" id="s3-note">Journalen och breven sparas som filer på den här datorn.</p>
+            <p class="status" id="s3-status"></p>
+            <button id="btn-export" disabled>Läs in</button>
+          </div>
+        </li>
+        <li id="s4">
+          <div class="num">4</div>
+          <div>
+            <p class="step-title">Patientsidan</p>
+            <p class="step-note">Claude-appen öppnas med filerna bifogade. Tryck på skicka där.</p>
+            <p class="status" id="s4-status"></p>
+            <button id="btn-claude" disabled>Gör patientsidan i Claude</button>
+            <p class="small hidden" id="claude-fallback" style="margin-top:12px">
+              Öppnades inget? Claude-appen behöver vara installerad på datorn.
+              Det går också att öppna <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>,
+              dra in filerna från mappen <b id="folder-name">Hämtade filer\Lystring</b> och skriva <i>Gör min patientsida</i>.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <footer>
+      Lystring ordnar journalen och breven. Den ställer inga diagnoser och ger inga medicinska råd.
+      Inga journaluppgifter skickas via den här sidan; filerna stannar på datorn tills de lämnas till Claude.
+    </footer>
+  </section>
+</main>
+
+<div class="demo hidden" id="demo">
+  Demo:
+  <button data-d="1177">1177</button><button data-d="kivra">Kivra</button>
+  <button data-d="export">Export</button><button data-d="reset">Nollställ</button>
+</div>
+
+<script>
+/*
+  Kontrakt mellan startsidan och Lystring-tillägget (tilläggets content script körs på den här sidan).
+
+  Sidan → tillägget (window.postMessage):
+    { lystring: "hello" }              fråga om tillägget finns och be om status
+    { lystring: "open", target: "1177" | "kivra" }
+    { lystring: "export" }             läs in (endast nytt sedan sist när diffen finns)
+
+  Tillägget → sidan (window.postMessage), skickas vid svar och varje gång något ändras:
+    { lystring: "status",
+      version: "0.6",
+      tab1177:  "missing" | "login" | "ready",     // ready = inloggad på Journalöversikten
+      tabKivra: "missing" | "login" | "ready",
+      exporting: false,
+      progress: "",                                // t.ex. "Läser 120 av 226"
+      lastExport: { at: "2026-12-08T07:30:30Z", entries: 228, newSinceLast: 2,
+                    files: ["C:\\Users\\...\\Downloads\\Lystring\\lystring-journal-2026-12-08.json",
+                            "C:\\Users\\...\\Downloads\\Lystring\\lystring-kivra-2026-12-08.json"],
+                    folder: "Hämtade filer\\Lystring" } | null }
+
+  Testa utan tillägg: lägg till ?demo=1 i adressen.
+*/
+(function () {
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const DEMO = params.has('demo');
+  const EXTENSION_URL = 'https://chromewebstore.google.com/'; // byts mot Lystrings sida i Chrome Web Store
+  const CLAUDE_PROMPT = 'Gör min patientsida.';
+
+  const standalone = matchMedia('(display-mode: standalone)').matches || params.get('source') === 'app';
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // ---------- Vilken vy ----------
+  function show(view) {
+    ['view-install', 'view-pin', 'view-guide'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  }
+  function chooseView() {
+    if (!standalone && !store.get('lystring.skipInstall')) return show('view-install');
+    if (standalone && !store.get('lystring.pinned')) return show('view-pin');
+    show('view-guide');
+  }
+
+  // ---------- Installation ----------
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+  $('btn-install').addEventListener('click', async () => {
+    if (!window.isSecureContext || location.protocol === 'file:') {
+      $('install-manual').innerHTML = '<p class="step-note" style="margin-top:14px">' +
+        'Sidan är öppnad som en fil på datorn. Installation fungerar bara när sidan öppnas från sin webbadress (https). ' +
+        'Lystring behöver alltså först publiceras på nätet.</p>';
+      $('install-manual').classList.remove('hidden'); return;
+    }
+    if (!installEvent) { $('install-manual').classList.remove('hidden'); return; }
+    installEvent.prompt();
+    const r = await installEvent.userChoice;
+    installEvent = null;
+    if (r.outcome !== 'accepted') $('install-manual').classList.remove('hidden');
+    // Vid "accepted" öppnar webbläsaren appfönstret, där fäst-steget visas.
+  });
+  window.addEventListener('appinstalled', () => {
+    $('btn-install').textContent = 'Installerad – Lystring öppnas i ett eget fönster';
+    $('btn-install').disabled = true;
+  });
+  $('link-skip').addEventListener('click', e => {
+    e.preventDefault(); store.set('lystring.skipInstall', '1'); show('view-guide');
+  });
+  $('btn-pinned').addEventListener('click', () => { store.set('lystring.pinned', '1'); show('view-guide'); });
+
+  // ---------- Guiden ----------
+  let state = null;          // senaste status från tillägget
+  let heardFromExtension = false;
+
+  function setStep(li, cls, text) {
+    const el = $(li);
+    el.classList.remove('done', 'waiting');
+    if (cls) el.classList.add(cls);
+    $(li + '-status').textContent = text || '';
+  }
+  function tabText(t, name) {
+    if (t === 'ready') return ['done', name + ' är öppen och inloggad'];
+    if (t === 'login') return ['waiting', 'Väntar på inloggning i ' + name];
+    return ['', ''];
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short' }); }
+    catch (e) { return iso; }
+  }
+
+  function render() {
+    $('no-extension').classList.toggle('hidden', heardFromExtension);
+    const s = state || { tab1177: 'missing', tabKivra: 'missing', lastExport: null };
+
+    const [c1, t1] = tabText(s.tab1177, '1177');
+    setStep('s1', c1, t1);
+    $('btn-1177').textContent = s.tab1177 === 'missing' ? 'Öppna 1177 Journalen' : 'Visa 1177';
+
+    const [c2, t2] = tabText(s.tabKivra, 'Kivra');
+    setStep('s2', c2, t2);
+    $('btn-kivra').textContent = s.tabKivra === 'missing' ? 'Öppna Kivra' : 'Visa Kivra';
+
+    const canExport = heardFromExtension && s.tab1177 === 'ready' && !s.exporting;
+    $('btn-export').disabled = !canExport;
+    if (s.exporting) {
+      setStep('s3', 'waiting', s.progress || 'Läser in …');
+    } else if (s.lastExport) {
+      const n = s.lastExport.newSinceLast;
+      setStep('s3', 'done', 'Senast inläst ' + fmtDate(s.lastExport.at) + ' · ' + s.lastExport.entries + ' poster' +
+        (n != null ? ' · ' + n + ' nya' : ''));
+      $('btn-export').textContent = 'Läs in igen';
+    } else {
+      setStep('s3', '', s.tabKivra !== 'ready' && s.tab1177 === 'ready'
+        ? 'Kivra är inte öppen. Det går att läsa in bara journalen.' : '');
+      $('btn-export').textContent = 'Läs in';
+    }
+
+    const files = (s.lastExport && s.lastExport.files) || [];
+    $('btn-claude').disabled = !files.length || s.exporting;
+    setStep('s4', '', files.length ? files.length + ' filer redo att lämnas till Claude' : '');
+    if (s.lastExport && s.lastExport.folder) $('folder-name').textContent = s.lastExport.folder;
+  }
+
+  function send(msg) {
+    if (DEMO) return demoHandle(msg);
+    window.postMessage(Object.assign({ fromPage: true }, msg), location.origin);
+  }
+
+  window.addEventListener('message', e => {
+    if (e.source !== window || !e.data || e.data.fromPage) return;
+    if (e.data.lystring === 'status') { heardFromExtension = true; state = e.data; render(); }
+  });
+
+  $('btn-1177').addEventListener('click', () => send({ lystring: 'open', target: '1177' }));
+  $('btn-kivra').addEventListener('click', () => send({ lystring: 'open', target: 'kivra' }));
+  $('btn-export').addEventListener('click', () => send({ lystring: 'export' }));
+  $('link-get-extension').addEventListener('click', e => { e.preventDefault(); window.open(EXTENSION_URL, '_blank', 'noopener'); });
+
+  $('btn-claude').addEventListener('click', () => {
+    const files = (state && state.lastExport && state.lastExport.files) || [];
+    // Länkformat enligt "Open Claude Desktop with a link" (support.claude.com). Samlat här så att det är lätt att ändra.
+    let url = 'claude://cowork/new?q=' + encodeURIComponent(CLAUDE_PROMPT);
+    files.forEach(f => { url += '&file=' + encodeURIComponent(f); });
+    location.href = url;
+    setTimeout(() => $('claude-fallback').classList.remove('hidden'), 2500);
+  });
+
+  // ---------- Demo utan tillägg ----------
+  function demoHandle(msg) {
+    state = state || { tab1177: 'missing', tabKivra: 'missing', exporting: false, lastExport: null };
+    if (msg.lystring === 'open') {
+      const k = msg.target === '1177' ? 'tab1177' : 'tabKivra';
+      state[k] = 'login'; render();
+      setTimeout(() => { state[k] = 'ready'; render(); }, 1500);
+    }
+    if (msg.lystring === 'export') {
+      state.exporting = true; let i = 0;
+      const t = setInterval(() => {
+        i += 38; state.progress = 'Läser ' + Math.min(i, 226) + ' av 226';
+        if (i >= 226) {
+          clearInterval(t); state.exporting = false;
+          state.lastExport = { at: new Date().toISOString(), entries: 228, newSinceLast: 2,
+            folder: 'Hämtade filer\\Lystring',
+            files: ['C:\\Users\\demo\\Downloads\\Lystring\\lystring-journal-demo.json',
+                    'C:\\Users\\demo\\Downloads\\Lystring\\lystring-kivra-demo.json'] };
+        }
+        render();
+      }, 350);
+    }
+  }
+  if (DEMO) {
+    heardFromExtension = true;
+    $('demo').classList.remove('hidden');
+    $('demo').addEventListener('click', e => {
+      const d = e.target.dataset.d; if (!d) return;
+      if (d === 'reset') { try { localStorage.clear(); } catch (x) {} state = null; chooseView(); render(); return; }
+      if (d === 'export') return demoHandle({ lystring: 'export' });
+      demoHandle({ lystring: 'open', target: d });
+    });
+  } else {
+    send({ lystring: 'hello' });
+    // Tillägget kan laddas efter sidan; fråga igen en gång.
+    setTimeout(() => { if (!heardFromExtension) send({ lystring: 'hello' }); render(); }, 1200);
+  }
+
+  chooseView();
+  render();
+})();
+</script>
+</body>
+</html>

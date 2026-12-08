@@ -1,0 +1,15 @@
+{
+  "name": "Lystring",
+  "short_name": "Lystring",
+  "description": "Journalen och vårdens brev samlade till en patientsida.",
+  "lang": "sv",
+  "start_url": "./index.html?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
