@@ -209,7 +209,7 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const DEMO = params.has('demo');
-  const EXTENSION_URL = 'https://chromewebstore.google.com/'; // byts mot Lystrings sida i Chrome Web Store
+  const EXTENSION_URL = ''; // fylls i när Lystring finns i Chrome Web Store
   const CLAUDE_PROMPT = 'Gör min patientsida.';
 
   const standalone = matchMedia('(display-mode: standalone)').matches || params.get('source') === 'app';
@@ -322,7 +322,12 @@
   $('btn-1177').addEventListener('click', () => send({ lystring: 'open', target: '1177' }));
   $('btn-kivra').addEventListener('click', () => send({ lystring: 'open', target: 'kivra' }));
   $('btn-export').addEventListener('click', () => send({ lystring: 'export' }));
-  $('link-get-extension').addEventListener('click', e => { e.preventDefault(); window.open(EXTENSION_URL, '_blank', 'noopener'); });
+  $('link-get-extension').addEventListener('click', e => {
+    e.preventDefault();
+    if (EXTENSION_URL) { window.open(EXTENSION_URL, '_blank', 'noopener'); return; }
+    $('no-extension').innerHTML = '<b>Lystring-tillägget behövs.</b> Tillägget finns ännu inte i Chrome Web Store. ' +
+      'Är Lystring redan installerat i Chrome behöver det uppdateras för att känna igen den här sidan.';
+  });
 
   $('btn-claude').addEventListener('click', () => {
     const files = (state && state.lastExport && state.lastExport.files) || [];
