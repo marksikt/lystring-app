@@ -7,6 +7,7 @@ Sidan innehåller inga patientuppgifter. Journalen och breven läses av Lystring
 
 - Sidan: https://marksikt.github.io/lystring-app/
 - Demo utan tillägg: https://marksikt.github.io/lystring-app/?demo=1
+- Pitch: https://marksikt.github.io/lystring-app/pitch/cockpit.html
 - Teknisk beskrivning: [LASMIG.md](LASMIG.md)
 
 Lystring ordnar journalen och breven. Den ställer inga diagnoser och ger inga medicinska råd.
